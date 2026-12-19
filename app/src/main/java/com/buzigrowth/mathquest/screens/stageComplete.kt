@@ -16,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.Score
+import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -30,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.buzigrowth.mathquest.db.ProgressEntity
 import com.buzigrowth.mathquest.db.ProgressView
 import com.buzigrowth.mathquest.properties.LocalNavController
+import com.buzigrowth.mathquest.ui.theme.MathQuestOrange
 import com.buzigrowth.mathquest.ui.theme.MathQuestPurple
 import com.buzigrowth.mathquest.ui.theme.MathQuestYellow
 
@@ -49,14 +53,15 @@ fun StageComplete(modifier: Modifier = Modifier, level: Int,pv: ProgressView= vi
         stageState.value =     pv.getLevel(level)
 
     }
+    val stage = stageState.value
 
-    if (stageState.value==null){
+
+    if (stage==null){
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
         return
     }
-    val stage = stageState.value
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -81,6 +86,25 @@ fun StageComplete(modifier: Modifier = Modifier, level: Int,pv: ProgressView= vi
 
         Spacer(Modifier.height(24.dp))
 
+        Row(
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
+            repeat(3) { i ->
+                Icon(
+                    imageVector = if (i < stage.stars)
+                        Icons.Filled.StarRate
+                    else
+                        Icons.Filled.StarBorder,
+                    contentDescription = null,
+                    tint = if (i < stage.stars)
+                        MathQuestOrange
+                    else
+                        Color.White.copy(alpha = 0.5f)
+                )
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp)
@@ -89,8 +113,8 @@ fun StageComplete(modifier: Modifier = Modifier, level: Int,pv: ProgressView= vi
                 modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                StatRow(Icons.Filled.Timer, "Time", "%02d:%02d".format(stage!!.timeUsage/60, stage.timeUsage%60))
-                StatRow(Icons.Filled.Score, "Score", "${stage.numberGot}/${stage.numberGot+stage.numberFailed}")
+                StatRow(Icons.Filled.Timer, "Time", "%02d:%02d".format(stage.timeUsage/60, stage.timeUsage%60))
+                StatRow(Icons.Filled.Score, "Score", "${stage.numberGot}/${15}")
                 StatRow(Icons.Filled.Numbers, "Tried Cound", "${stage.numberOfTimesTried}")
             }
         }

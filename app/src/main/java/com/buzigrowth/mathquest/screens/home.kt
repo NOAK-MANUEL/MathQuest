@@ -129,5 +129,7 @@ fun Home(sounds: GameSounds,modifier: Modifier= Modifier){
 //            }
 //        }
 
+        Text("Built and Maintained by buzigrowth.com", color = MathQuestPurple)
+
     }
 }

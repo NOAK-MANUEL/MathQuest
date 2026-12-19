@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Score
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -37,6 +38,7 @@ import com.buzigrowth.mathquest.db.ProgressEntity
 import com.buzigrowth.mathquest.db.ProgressView
 import com.buzigrowth.mathquest.properties.LocalNavController
 import com.buzigrowth.mathquest.ui.theme.MathQuestDeepBlue
+import com.buzigrowth.mathquest.ui.theme.MathQuestPurple
 import com.buzigrowth.mathquest.ui.theme.MathQuestYellow
 
 @Composable
@@ -48,14 +50,15 @@ fun StageFailed(modifier: Modifier = Modifier, level: Int,pv: ProgressView= view
         stageState.value =     pv.getLevel(level)
 
     }
+    val stage = stageState.value
 
-    if (stageState.value==null){
+
+    if (stage==null){
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = MathQuestDeepBlue, modifier = Modifier.size(60.dp))
         }
         return
     }
-    val stage = stageState.value
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -88,8 +91,8 @@ fun StageFailed(modifier: Modifier = Modifier, level: Int,pv: ProgressView= view
                 modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                StatRow(Icons.Filled.Timer, "Time", "%02d:%02d".format(stage!!.timeUsage/60, stage.timeUsage%60))
-                StatRow(Icons.Filled.Score, "Score", "${stage.numberGot}/${stage.numberGot+stage.numberFailed}")
+                StatRow(Icons.Filled.Timer, "Time", "%02d:%02d".format(stage.timeUsage/60, stage.timeUsage%60))
+                StatRow(Icons.Filled.Score, "Score", "${stage.numberGot}/${15}")
                 StatRow(Icons.Filled.Numbers, "Tried Cound", "${stage.numberOfTimesTried}")
             }
         }
@@ -97,6 +100,9 @@ fun StageFailed(modifier: Modifier = Modifier, level: Int,pv: ProgressView= view
         Spacer(Modifier.height(32.dp))
 
         Button(
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MathQuestPurple
+            ),
             onClick = {
                 navigate.popBackStack()
             },

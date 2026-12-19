@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavHostController
 import com.buzigrowth.mathquest.components.AnswerCard
 import com.buzigrowth.mathquest.components.GameSounds
 import com.buzigrowth.mathquest.db.Mode
@@ -53,7 +52,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 private const val TOTAL_QUESTIONS = 15
 
@@ -62,35 +60,39 @@ fun Game(sounds: GameSounds, modifier: Modifier = Modifier, level: Int, pv: Prog
     val navigate = LocalNavController.current
     val scope = rememberCoroutineScope()
     val offsetX = remember { Animatable(0f) }
-
     val mode = when{
-        level+1/9 >= 2 -> Mode.CRAZY
-        level+1/9 >= 1 -> Mode.BLAZING
+        (level/9.0)-0.1 >= 2 -> Mode.CRAZY
+        (level/9.0)-0.1 >= 1 -> Mode.BLAZING
         else ->Mode.FRESH
     }
+    val initialSecond= when (mode) {
+        Mode.FRESH -> 60*10
+        Mode.BLAZING -> 60*5
+        else -> 60*3
+    }
 
-    val seconds = remember { mutableIntStateOf(if (mode == Mode.FRESH)0 else if(mode== Mode.BLAZING)60*5 else 60*3 ) }
+    val seconds = remember { mutableIntStateOf(initialSecond ) }
 
     // Real state that survives recomposition
     val questionsAsked = remember { mutableStateListOf<Question>() }
     val userAnswers = remember { mutableStateListOf<UserAnswer>() }
 
+    val stageMusicStopped = remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
-        if (mode != Mode.FRESH) sounds.startStageMusic()
+         sounds.startStageMusic()
 
 
         while (true) {
             delay(1000.milliseconds)
-            if (mode == Mode.FRESH) {
-                seconds.intValue++
-            } else {
+
                 if (seconds.intValue <= 0) {
                     sounds.pauseStageMusic()
                     scope.launch {
                         val correctCount =userAnswers.filter { it.correct }.size
 
 
-                        pv.completeLevel(level = level, stars = 0, numberGot = correctCount, numberFailed = userAnswers.size-correctCount, completed = false ,timeUsage = seconds.intValue, mode = mode )
+                        pv.completeLevel(level = level, stars = 0, numberGot = correctCount, numberFailed = userAnswers.size-correctCount, completed = false ,timeUsage = initialSecond- seconds.intValue, mode = mode )
                         navigate.navigate("fail/$level") {
                             popUpTo("game/$level") { inclusive = true }
                         }
@@ -101,9 +103,14 @@ fun Game(sounds: GameSounds, modifier: Modifier = Modifier, level: Int, pv: Prog
                 seconds.intValue--
                 if (seconds.intValue <= 60) {
                     sounds.playBeep()
+
+                    if (!stageMusicStopped.value){
+                        sounds.pauseStageMusic()
+                        stageMusicStopped.value = true
+                    }
                 }
-            }
         }
+
     }
 
 
@@ -130,10 +137,9 @@ fun Game(sounds: GameSounds, modifier: Modifier = Modifier, level: Int, pv: Prog
     val isCorrect = selected.value == question.answer
     DisposableEffect(Unit) {
         onDispose {
-            if (mode != Mode.FRESH){
                 sounds.pauseStageMusic()
                 sounds.startIntroMusic()
-            }
+
 
         }
     }
@@ -257,9 +263,6 @@ fun Game(sounds: GameSounds, modifier: Modifier = Modifier, level: Int, pv: Prog
     }
 }
 
-private fun endGame(correctCount: Int,pv: ProgressView,navigate: NavHostController,){
-
-}
 
 fun generateOption(answer: Int): List<Int> {
     val options = mutableSetOf(answer)
